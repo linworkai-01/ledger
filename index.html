@@ -5,11 +5,6 @@
 <title>小帳本</title>
 <meta name="claude:search" content="繁體中文的個人記帳工具，名稱可自訂。包含日常記帳、訂閱費用統計，以及旅行分帳：建立旅行群組、依日期記錄花費、拍收據留存、選擇誰先付與幾人平分，最後算出每人花多少、誰該給誰多少錢。手機為底部選單，電腦為左側選單，天藍色區塊搭配米白背景。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="小帳本">
 <meta name="theme-color" content="#F6F2EA">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +23,7 @@ nav button[aria-current="true"]{color:var(--acc2);font-weight:500}
 nav button[aria-current="true"]::before{content:"";position:absolute;top:-9px;width:24px;height:2px;background:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
 h2{font-size:.8rem;font-weight:500;letter-spacing:.2em;color:var(--mute);margin:0 0 12px}
-#tTitle,#sv .row h2,#mv .row h2{font-size:1.1rem;font-weight:500;letter-spacing:.08em;color:var(--ink)}
+#tTitle,#sv .row h2,#mv .row h2,#yv .row h2,#lv .row h2{font-size:1.1rem;font-weight:500;letter-spacing:.08em;color:var(--ink)}
 .cols>div{min-width:0}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .sum small{display:block;color:var(--mute);font-size:.75rem;letter-spacing:.16em}
@@ -79,9 +74,11 @@ th:first-child,td:first-child{text-align:left}
 .leg i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .leg .v{margin-left:auto;color:var(--mute)}
 .big{padding:14px;font-size:1.02rem}
-#sv,#mv{position:fixed;inset:0;background:rgba(30,42,50,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:8;padding:16px}
-#sv .box,#mv .box{background:var(--bg);border-radius:10px;padding:20px;width:100%;max-width:520px;margin:auto}
-#sv pre,#mv pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;font-size:.88rem;user-select:text}
+#sv,#mv,#yv,#lv{position:fixed;inset:0;background:rgba(30,42,50,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:8;padding:16px}
+#sv .box,#mv .box,#yv .box,#lv .box{background:var(--bg);border-radius:10px;padding:20px;width:100%;max-width:520px;margin:auto}
+#sv pre,#mv pre,#yv pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;font-size:.88rem;user-select:text}
+.pg{height:8px;background:var(--field);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.pg i{display:block;height:100%;background:var(--acc)}
 .cap{display:block;margin:0 0 4px}
 .row.nw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row.nw>*{min-width:0}
 input[type="date"],input[type="month"],select{min-width:0;max-width:100%;min-height:50px}
@@ -102,6 +99,7 @@ main{padding:36px 36px 56px}
 <nav>
 <button data-t="1" aria-current="true"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></b>記帳</button>
 <button data-t="3" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16"/></svg></b>旅行</button>
+<button data-t="5" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></b>貸款</button>
 <button data-t="2" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg></b>訂閱</button>
 <button data-t="4" id="navSup" aria-current="false" hidden><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></b>支持</button>
 </nav>
@@ -111,7 +109,7 @@ main{padding:36px 36px 56px}
 <section id="p1">
 <div class="cols">
 <div>
-<div class="card"><div class="row" style="align-items:center"><input type="month" id="mon" aria-label="月份"><button class="ghost" id="openMv" style="flex:0 0 auto">本月總覽</button></div>
+<div class="card"><div class="row" style="align-items:center"><input type="month" id="mon" aria-label="月份"><button class="ghost" id="openMv" style="flex:0 0 auto">本月總覽</button><button class="ghost" id="openYv" style="flex:0 0 auto">本年總覽</button></div>
 <div class="sum"><div><small>收入</small><b class="in" id="sIn">0</b></div><div><small>支出</small><b class="out" id="sOut">0</b></div><div><small>結餘</small><b id="sBal">0</b></div></div></div>
 <div class="card">
 <div class="seg"><button id="kOut" aria-pressed="true">支出</button><button id="kIn" aria-pressed="false">收入</button></div>
@@ -181,9 +179,28 @@ main{padding:36px 36px 56px}
 <div class="card"><h2>我的訂閱</h2><div id="subs"></div></div>
 </div>
 </section>
+<section id="p5" hidden><div class="cols"><div>
+<div class="card"><div class="sum" style="grid-template-columns:repeat(2,1fr)"><div><small>每月貸款合計</small><b class="out" id="lMon">0</b></div><div><small>剩餘本金合計</small><b id="lRem">0</b></div></div></div>
+<div class="card"><h2 id="lFormT">新增貸款</h2>
+<div class="row"><input id="ln" placeholder="名稱，例如 房貸、車貸" aria-label="名稱"></div>
+<div class="row"><input type="number" id="lt" inputmode="decimal" placeholder="貸款總額" aria-label="貸款總額"><input type="number" id="lr" inputmode="decimal" step="any" placeholder="年利率 %" aria-label="年利率"></div>
+<div class="row"><input type="number" id="ly" inputmode="decimal" step="any" placeholder="年限（年），例如 30" aria-label="年限"><input type="number" id="ld" min="1" max="31" placeholder="每月幾號繳款" aria-label="繳款日"></div>
+<small class="cap">第一期繳款月份</small><div class="row"><input type="month" id="ls" aria-label="第一期繳款月份"></div>
+<div class="row"><input type="number" id="lp" inputmode="decimal" placeholder="每月實際繳款（選填，沒填會自動試算）" aria-label="每月實際繳款"></div>
+<div class="chk"><label><input type="checkbox" id="lk" checked>計入記帳每月支出</label></div>
+<small class="cap" id="lprev" style="margin-bottom:8px"></small>
+<button class="add" id="addLoan">新增貸款</button><button class="ghost" id="cancelLoan" hidden style="width:100%;margin-top:8px">取消修改</button><p class="err" id="e10" role="alert"></p></div>
+</div><div class="card"><h2>我的貸款</h2><div id="loans"></div></div></div></section>
 <section id="p4" hidden><div class="card" style="text-align:center;max-width:520px;margin:0 auto"><h2>覺得好用嗎？</h2><p>這個小工具可以免費使用。如果它幫到你，歡迎小額支持作者，金額多少都是心意，不支持也完全沒關係。</p><img id="supQr" alt="贊助收款碼" hidden style="width:220px;max-width:100%;border-radius:10px;background:#fff;padding:8px;margin-bottom:12px"><a id="supLink" class="add" hidden target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;text-align:center">小額支持</a><p><small>付款在外部平台完成，這個頁面不會經手任何金額或個人資料。</small></p></div></section>
 </main>
 <div id="ov" hidden><img id="ovi" alt="收據"></div>
+<div id="yv" hidden><div class="box"><div class="row" style="align-items:center"><h2 id="yvT" style="margin:0;flex:1 1 auto"></h2><button class="ghost" id="yvx" style="flex:0 0 auto">關閉</button></div>
+<div class="sum" style="margin:12px 0 16px"><div><small>收入</small><b class="in" id="yvI">0</b></div><div><small>支出</small><b class="out" id="yvO">0</b></div><div><small>結餘</small><b id="yvB">0</b></div></div>
+<h2>每月收支</h2><table id="yvM" style="margin-bottom:14px"></table>
+<h2>分類小計</h2><div id="yvC"></div>
+<h2 style="margin-top:14px">可複製的文字</h2><pre id="yvt"></pre>
+<button class="add" id="yvc">複製結果</button><p id="e9" role="status" style="color:var(--mute);font-size:.85rem;min-height:1.2em;margin:6px 0 0"></p></div></div>
+<div id="lv" hidden><div class="box" style="max-width:560px"><div class="row" style="align-items:center"><h2 id="lvT" style="margin:0;flex:1 1 auto"></h2><button class="ghost" id="lvx" style="flex:0 0 auto">關閉</button></div><small class="cap" id="lvS" style="margin:8px 0 10px"></small><table id="lvM" style="font-size:.8rem"></table></div></div>
 <div id="mv" hidden><div class="box"><div class="row" style="align-items:center"><h2 id="mvT" style="margin:0;flex:1 1 auto"></h2><button class="ghost" id="mvx" style="flex:0 0 auto">關閉</button></div>
 <div class="sum" style="margin:12px 0 16px"><div><small>收入</small><b class="in" id="mvI">0</b></div><div><small>支出</small><b class="out" id="mvO">0</b></div><div><small>結餘</small><b id="mvB">0</b></div></div>
 <h2>分類小計</h2><div id="mvC"></div>
@@ -195,7 +212,7 @@ main{padding:36px 36px 56px}
 (function(){
 const $=i=>document.getElementById(i),KEY="ledger-v1";
 const CO=["餐飲","交通","日常","居住","娛樂","醫療","學習","其他"],CI=["薪資","接案","獎金","其他"];
-let S={name:"小帳本",tx:[],subs:[],trips:[]},kind="out",cur=null,pend="";
+let S={name:"小帳本",tx:[],subs:[],trips:[],loans:[]},kind="out",cur=null,pend="";
 try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&typeof d==="object")S=Object.assign(S,d)}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -209,7 +226,7 @@ $("appName").value=S.name;document.title=S.name||"小帳本";
 $("appName").oninput=e=>{S.name=e.target.value;document.title=S.name||"小帳本";save()};
 
 /* 分頁 */
-function tab(n){["1","2","3","4"].forEach(k=>{$("p"+k).hidden=k!==String(n)});
+function tab(n){["1","2","3","4","5"].forEach(k=>{$("p"+k).hidden=k!==String(n)});
 document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===String(n)))}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
@@ -227,13 +244,13 @@ function nextBill(s){const t=new Date(),y0=t.getFullYear(),dd=s.d||1,t0=new Date
 function renderTx(){
 const m=$("mon").value,rows=S.tx.filter(t=>t.d.slice(0,7)===m).sort((a,b)=>a.d<b.d?1:-1);
 let i=0,o=0;const by={};
-let sb=0;S.subs.forEach(s=>{sb+=subCost(s,m)});if(sb>0){o+=sb;by["訂閱"]=sb}
+let sb=0,lb=0;S.subs.forEach(s=>{sb+=subCost(s,m)});S.loans.forEach(L=>{lb+=loanCost(L,m)});if(sb>0){o+=sb;by["訂閱"]=sb}if(lb>0){o+=lb;by["貸款"]=lb}
 rows.forEach(t=>{if(t.k==="in")i+=t.a;else{o+=t.a;by[t.c]=(by[t.c]||0)+t.a}});
 $("sIn").textContent=fmt(i);$("sOut").textContent=fmt(o);
 const b=i-o;$("sBal").textContent=(b<0?"-":"")+fmt(Math.abs(b));$("sBal").className=b<0?"out":"in";
 const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]);
 $("cats").innerHTML=ks.length?donut(ks,by,o):'<div class="empty">還沒有支出</div>';
-$("list").innerHTML=(sb>0?'<div class="item"><div class="t">訂閱<span>每月訂閱自動計入，到「訂閱」分頁管理</span></div><div class="amt out">-'+fmt(sb)+'</div></div>':"")+(rows.length?rows.map(t=>'<div class="item"><div class="t">'+esc(t.c)+(t.n?" · "+esc(t.n):"")+"<span>"+t.d+'</span></div><div class="amt '+t.k+'">'+(t.k==="in"?"+":"-")+fmt(t.a)+'</div><button class="del" data-id="'+t.id+'" aria-label="刪除">✕</button></div>').join(""):'<div class="empty">這個月還沒有紀錄，先新增第一筆。</div>');
+$("list").innerHTML=(lb>0?'<div class="item"><div class="t">貸款<span>每月貸款自動計入，到「貸款」分頁管理</span></div><div class="amt out">-'+fmt(lb)+'</div></div>':"")+(sb>0?'<div class="item"><div class="t">訂閱<span>每月訂閱自動計入，到「訂閱」分頁管理</span></div><div class="amt out">-'+fmt(sb)+'</div></div>':"")+(rows.length?rows.map(t=>'<div class="item"><div class="t">'+esc(t.c)+(t.n?" · "+esc(t.n):"")+"<span>"+t.d+'</span></div><div class="amt '+t.k+'">'+(t.k==="in"?"+":"-")+fmt(t.a)+'</div><button class="del" data-id="'+t.id+'" aria-label="刪除">✕</button></div>').join(""):'<div class="empty">這個月還沒有紀錄，先新增第一筆。</div>');
 }
 $("addTx").onclick=()=>{const a=parseFloat($("amt").value);
 if(!(a>0)){$("e1").textContent="請輸入大於 0 的金額。";return}
@@ -331,22 +348,83 @@ $("svx").onclick=()=>{$("sv").hidden=true};
 function subPrev(){const a=parseFloat($("sa").value),y=$("sc").value==="y";$("yrow").hidden=!y;$("subp").textContent=a>0?(y?"每年扣 "+fmt(a)+"，折合每月約 "+fmt(a/12):"每月扣 "+fmt(a)+"，一年共 "+fmt(a*12)):"例如年費 3,576，選「每年扣一次」，會折合每月 298"}
 $("openMv").onclick=()=>{const m=$("mon").value,rows=S.tx.filter(t=>t.d.slice(0,7)===m).sort((a,b)=>a.d<b.d?-1:1);
 let i=0,o=0;const by={};rows.forEach(t=>{if(t.k==="in")i+=t.a;else{o+=t.a;by[t.c]=(by[t.c]||0)+t.a}});
-const sl=S.subs.map(s=>({n:s.n,v:subCost(s,m)})).filter(x=>x.v>0.5),sb=sl.reduce((a,x)=>a+x.v,0);
-if(sb>0){o+=sb;by["訂閱"]=sb}
+const sl=S.subs.map(s=>({k:"訂閱",n:s.n,v:subCost(s,m)})).concat(S.loans.map(L=>({k:"貸款",n:L.n,v:loanCost(L,m)}))).filter(x=>x.v>0.5);sl.forEach(x=>{o+=x.v;by[x.k]=(by[x.k]||0)+x.v});
 const b=i-o,ks=Object.keys(by).sort((x,y)=>by[y]-by[x]),mt=m.replace("-","年")+"月";
 $("mvT").textContent=mt+"總覽";$("mvI").textContent=fmt(i);$("mvO").textContent=fmt(o);
 $("mvB").textContent=(b<0?"-":"")+fmt(Math.abs(b));$("mvB").className=b<0?"out":"in";
 const none='<div class="empty">這個月還沒有紀錄</div>';
 $("mvC").innerHTML=ks.length?ks.map(k=>'<div class="item" style="padding:8px 0"><div class="t">'+esc(k)+'</div><div class="amt">'+fmt(by[k])+" · "+Math.round(by[k]/o*100)+"%</div></div>").join(""):none;
-$("mvL").innerHTML=(rows.length||sl.length)?rows.map(t=>'<div class="item"><div class="t">'+esc(t.c)+(t.n?" · "+esc(t.n):"")+"<span>"+t.d+'</span></div><div class="amt '+t.k+'">'+(t.k==="in"?"+":"-")+fmt(t.a)+'</div></div>').join("")+sl.map(x=>'<div class="item"><div class="t">訂閱 · '+esc(x.n)+"<span>自動計入</span></div><div class=\"amt out\">-"+fmt(x.v)+"</div></div>").join(""):none;
+$("mvL").innerHTML=(rows.length||sl.length)?rows.map(t=>'<div class="item"><div class="t">'+esc(t.c)+(t.n?" · "+esc(t.n):"")+"<span>"+t.d+'</span></div><div class="amt '+t.k+'">'+(t.k==="in"?"+":"-")+fmt(t.a)+'</div></div>').join("")+sl.map(x=>'<div class="item"><div class="t">'+x.k+" · "+esc(x.n)+"<span>自動計入</span></div><div class=\"amt out\">-"+fmt(x.v)+"</div></div>").join(""):none;
 let s=mt+" 收支總覽\n收入 "+fmt(i)+"\n支出 "+fmt(o)+"\n結餘 "+(b<0?"-":"")+fmt(Math.abs(b))+"\n";
 if(ks.length)s+="\n分類\n"+ks.map(k=>k+" "+fmt(by[k])+"（"+Math.round(by[k]/o*100)+"%）").join("\n")+"\n";
-const ln=rows.map(t=>t.d.slice(5).replace("-","/")+" "+(t.k==="in"?"收入":"")+t.c+(t.n?" "+t.n:"")+" "+(t.k==="in"?"+":"-")+fmt(t.a)).concat(sl.map(x=>"訂閱 "+x.n+" -"+fmt(x.v)));
+const ln=rows.map(t=>t.d.slice(5).replace("-","/")+" "+(t.k==="in"?"收入":"")+t.c+(t.n?" "+t.n:"")+" "+(t.k==="in"?"+":"-")+fmt(t.a)).concat(sl.map(x=>x.k+" "+x.n+" -"+fmt(x.v)));
 if(ln.length)s+="\n明細\n"+ln.join("\n");
 $("mvt").textContent=s;$("e8").textContent="";$("mv").hidden=false};
 $("mvx").onclick=()=>{$("mv").hidden=true};
 $("mv").onclick=e=>{if(e.target===$("mv"))$("mv").hidden=true};
 $("mvc").onclick=()=>{const s=$("mvt").textContent,f=()=>{$("e8").textContent="無法自動複製，請長按上面的文字手動複製。"};try{navigator.clipboard.writeText(s).then(()=>{$("e8").textContent="已複製"},f)}catch(e){f()}};
+
+function pad2(n){return String(n).padStart(2,"0")}
+function sg(n){return(n<0?"-":"")+fmt(Math.abs(n))}
+function addM(ym,k){let y=+ym.slice(0,4),m=+ym.slice(5)-1+k;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+"-"+pad2(m+1)}
+function loanPay(L){if(L.pay>0)return L.pay;const r=L.rate/1200,n=L.months;return r>0?L.total*r/(1-Math.pow(1+r,-n)):L.total/n}
+function sched(L){const r=L.rate/1200,P=loanPay(L),out=[];let bal=L.total;
+for(let i=1;i<=L.months&&bal>0.5;i++){const it=bal*r;let pr=P-it;if(i===L.months||pr>bal)pr=bal;if(pr<0)pr=0;bal-=pr;out.push({i,ym:addM(L.start,i-1),it,pr,bal:Math.max(bal,0)})}return out}
+function loanCost(L,m){if(!L.lk)return 0;const k=(+m.slice(0,4)-+L.start.slice(0,4))*12+(+m.slice(5)-+L.start.slice(5)),s=sched(L);return k>=0&&k<s.length?s[k].pr+s[k].it:0}
+function loanStat(L){const s=sched(L),t=today(),dd=L.d||1,pd=x=>x.ym+"-"+pad2(dd);let n=0;while(n<s.length&&pd(s[n])<=t)n++;
+const nx=s[n];return{s,n,pay:loanPay(L),rem:n?s[n-1].bal:L.total,paidInt:s.slice(0,n).reduce((a,x)=>a+x.it,0),totInt:s.reduce((a,x)=>a+x.it,0),nx:nx?pd(nx).replace(/-/g,"/"):"",nxAmt:nx?nx.pr+nx.it:0,end:s.length?s[s.length-1].ym.replace("-","/"):""}}
+function renderLoans(){let mon=0,rem=0;
+$("loans").innerHTML=S.loans.length?S.loans.map(L=>{const st=loanStat(L),pct=Math.min(100,Math.round((L.total-st.rem)/L.total*100)),act=st.n<st.s.length;if(act)mon+=st.pay;rem+=st.rem;
+return'<div class="loan" style="padding:14px 0;border-top:1px solid rgba(63,110,140,.2)"><div class="row" style="align-items:center;margin:0"><b style="flex:1 1 auto">'+esc(L.n)+'</b><button class="del" data-leid="'+L.id+'" aria-label="編輯" style="flex:0 0 auto">✎</button><button class="del" data-ldel="'+L.id+'" aria-label="刪除" style="flex:0 0 auto">✕</button></div>'
++"<small>每月繳 "+fmt(st.pay)+" · 年利率 "+L.rate+"% · 共 "+st.s.length+" 期"+(L.lk?"":" · 不計入記帳")+"</small>"
++'<div class="pg"><i style="width:'+pct+'%"></i></div>'
++'<div class="sum" style="text-align:left"><div><small>已還本金</small><b>'+fmt(L.total-st.rem)+'</b></div><div><small>剩餘本金</small><b class="out">'+fmt(st.rem)+'</b></div><div><small>已付利息</small><b>'+fmt(st.paidInt)+"</b></div></div>"
++'<small class="cap" style="margin-top:8px">'+(act?"已繳 "+st.n+"/"+st.s.length+" 期（"+pct+"%）· 下次 "+st.nx+" 繳 "+fmt(st.nxAmt)+" · 預計 "+st.end+" 結清":"已全部繳清 🎉".replace(" 🎉",""))+"</small>"
++'<button class="ghost" data-lsch="'+L.id+'" style="margin-top:4px">還款明細</button></div>'}).join(""):'<div class="empty">還沒有貸款。填好總額、利率和年限，就能試算每月繳款。</div>';
+$("lMon").textContent=fmt(mon);$("lRem").textContent=fmt(rem)}
+let editLoan=null;
+function loanForm(){const t=parseFloat($("lt").value),r=parseFloat($("lr").value)||0,y=parseFloat($("ly").value);if(!(t>0)||!(y>0)||r<0)return null;const d=parseInt($("ld").value,10);
+return{total:t,rate:r,months:Math.max(1,Math.round(y*12)),d:d>=1&&d<=31?d:1,start:$("ls").value||today().slice(0,7),pay:parseFloat($("lp").value)||0,lk:$("lk").checked}}
+function loanPrev(){const L=loanForm();if(!L){$("lprev").textContent="填好貸款總額、利率和年限，這裡會試算每月繳款。";return}
+const sc=sched(L),ti=sc.reduce((a,x)=>a+x.it,0);
+$("lprev").textContent="每月約繳 "+fmt(loanPay(L))+"，共 "+sc.length+" 期，總利息約 "+fmt(ti)+"，總還款約 "+fmt(L.total+ti)+(L.pay>0&&L.pay<=L.total*L.rate/1200?"。注意：每月繳款不高於利息，本金不會減少。":"")}
+["lt","lr","ly","lp"].forEach(i=>{$(i).oninput=loanPrev});
+function resetLoan(){editLoan=null;["ln","lt","lr","ly","ld","lp"].forEach(i=>{$(i).value=""});$("ls").value=today().slice(0,7);$("lk").checked=true;$("lFormT").textContent="新增貸款";$("addLoan").textContent="新增貸款";$("cancelLoan").hidden=true;$("e10").textContent="";loanPrev()}
+$("cancelLoan").onclick=resetLoan;
+$("addLoan").onclick=()=>{const L=loanForm();if(!L){$("e10").textContent="請填寫貸款總額和年限（年），年利率沒有的話填 0。";return}
+L.n=$("ln").value.trim()||"貸款";
+if(editLoan){const o=S.loans.find(x=>x.id===editLoan);if(o)Object.assign(o,L)}else{L.id=uid();S.loans.push(L)}
+save();resetLoan();renderLoans();renderTx()};
+function showSched(id){const L=S.loans.find(x=>x.id===id);if(!L)return;const st=loanStat(L);
+$("lvT").textContent=L.n+" 還款明細";
+$("lvS").textContent="每月約繳 "+fmt(st.pay)+" · 已繳 "+st.n+"/"+st.s.length+" 期 · 總利息約 "+fmt(st.totInt);
+$("lvM").innerHTML="<tr><th>期</th><th>繳款日</th><th>本金</th><th>利息</th><th>剩餘本金</th></tr>"+st.s.map((x,i)=>"<tr"+(i<st.n?' style="opacity:.55"':"")+"><td>"+(i<st.n?"✓ ":"")+x.i+"</td><td>"+x.ym.replace("-","/")+"/"+pad2(L.d||1)+"</td><td>"+fmt(x.pr)+"</td><td>"+fmt(x.it)+"</td><td>"+fmt(x.bal)+"</td></tr>").join("");
+$("lv").hidden=false}
+$("loans").onclick=e=>{const d=e.target.dataset||{};
+if(d.leid){const L=S.loans.find(x=>x.id===d.leid);if(!L)return;editLoan=L.id;$("ln").value=L.n;$("lt").value=L.total;$("lr").value=L.rate;$("ly").value=+(L.months/12).toFixed(2);$("ld").value=L.d;$("ls").value=L.start;$("lp").value=L.pay||"";$("lk").checked=!!L.lk;$("lFormT").textContent="編輯貸款";$("addLoan").textContent="儲存修改";$("cancelLoan").hidden=false;$("e10").textContent="";loanPrev();$("ln").scrollIntoView({behavior:"smooth",block:"center"})}
+else if(d.ldel){const b=e.target;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="確定刪除？";setTimeout(()=>{b.dataset.arm="";b.textContent="✕"},3000);return}
+if(editLoan===d.ldel)resetLoan();S.loans=S.loans.filter(x=>x.id!==d.ldel);save();renderLoans();renderTx()}
+else if(d.lsch)showSched(d.lsch)};
+$("lvx").onclick=()=>{$("lv").hidden=true};
+$("lv").onclick=e=>{if(e.target===$("lv"))$("lv").hidden=true};
+
+function mdata(m){const rows=S.tx.filter(t=>t.d.slice(0,7)===m);let i=0,o=0;const by={};
+rows.forEach(t=>{if(t.k==="in")i+=t.a;else{o+=t.a;by[t.c]=(by[t.c]||0)+t.a}});
+let sb=0,lb=0;S.subs.forEach(s=>{sb+=subCost(s,m)});S.loans.forEach(L=>{lb+=loanCost(L,m)});
+if(sb>0){o+=sb;by["訂閱"]=sb}if(lb>0){o+=lb;by["貸款"]=lb}return{i,o,by}}
+$("openYv").onclick=()=>{const y=$("mon").value.slice(0,4);let I=0,O=0;const BY={},ms=[];
+for(let k=1;k<=12;k++){const m=y+"-"+pad2(k),d=mdata(m);I+=d.i;O+=d.o;Object.keys(d.by).forEach(c=>{BY[c]=(BY[c]||0)+d.by[c]});ms.push({k,i:d.i,o:d.o})}
+const B=I-O,ks=Object.keys(BY).sort((a,b)=>BY[b]-BY[a]),yt=y+"年";
+$("yvT").textContent=yt+"總覽";$("yvI").textContent=fmt(I);$("yvO").textContent=fmt(O);$("yvB").textContent=sg(B);$("yvB").className=B<0?"out":"in";
+$("yvM").innerHTML="<tr><th>月份</th><th>收入</th><th>支出</th><th>結餘</th></tr>"+ms.map(x=>"<tr><td>"+x.k+" 月</td><td>"+(x.i?fmt(x.i):"–")+"</td><td>"+(x.o?fmt(x.o):"–")+'</td><td class="'+(x.i-x.o<0?"out":"in")+'">'+((x.i||x.o)?sg(x.i-x.o):"–")+"</td></tr>").join("")+"<tr><td><b>全年</b></td><td><b>"+fmt(I)+"</b></td><td><b>"+fmt(O)+"</b></td><td><b>"+sg(B)+"</b></td></tr>";
+$("yvC").innerHTML=ks.length?ks.map(k=>'<div class="item" style="padding:8px 0"><div class="t">'+esc(k)+'</div><div class="amt">'+fmt(BY[k])+" · "+Math.round(BY[k]/O*100)+"%</div></div>").join(""):'<div class="empty">這一年還沒有紀錄</div>';
+let s=yt+" 收支總覽\n收入 "+fmt(I)+"\n支出 "+fmt(O)+"\n結餘 "+sg(B)+"\n\n每月\n"+ms.filter(x=>x.i||x.o).map(x=>x.k+"月 收入 "+fmt(x.i)+" 支出 "+fmt(x.o)).join("\n");
+if(ks.length)s+="\n\n分類\n"+ks.map(k=>k+" "+fmt(BY[k])+"（"+Math.round(BY[k]/O*100)+"%）").join("\n");
+$("yvt").textContent=s;$("e9").textContent="";$("yv").hidden=false};
+$("yvx").onclick=()=>{$("yv").hidden=true};
+$("yv").onclick=e=>{if(e.target===$("yv"))$("yv").hidden=true};
+$("yvc").onclick=()=>{const s=$("yvt").textContent,f=()=>{$("e9").textContent="無法自動複製，請長按上面的文字手動複製。"};try{navigator.clipboard.writeText(s).then(()=>{$("e9").textContent="已複製"},f)}catch(e){f()}};
+resetLoan();
 let editSub=null;
 function curMo(){return new Date().getMonth()+1}
 $("sm").innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+" 月扣款</option>").join("");$("sm").value=curMo();
@@ -384,9 +462,8 @@ const CUR=[["TWD","新台幣"],["JPY","日圓"],["KRW","韓元"],["USD","美元"
 const co=CUR.map(c=>'<option value="'+c[0]+'">'+c[0]+" "+c[1]+"</option>").join("");$("tc").innerHTML=co;$("ec").innerHTML=co;$("xk").innerHTML=co;
 S.subs.forEach(s=>{if(!s.from)s.from=today().slice(0,7)});save();
 $("dt").value=today();$("mon").value=today().slice(0,7);
-setKind("out");renderTx();renderSubs();renderTrips();
+setKind("out");renderTx();renderSubs();renderTrips();renderLoans();
 })();
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body>
 </html>
