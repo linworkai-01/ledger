@@ -5,6 +5,11 @@
 <title>小帳本</title>
 <meta name="claude:search" content="繁體中文的個人記帳工具，名稱可自訂。包含日常記帳、訂閱費用統計，以及旅行分帳：建立旅行群組、依日期記錄花費、拍收據留存、選擇誰先付與幾人平分，最後算出每人花多少、誰該給誰多少錢。手機為底部選單，電腦為左側選單，天藍色區塊搭配米白背景。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小帳本">
 <meta name="theme-color" content="#F6F2EA">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +82,7 @@ th:first-child,td:first-child{text-align:left}
 #sv,#mv,#yv,#lv{position:fixed;inset:0;background:rgba(30,42,50,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:8;padding:16px}
 #sv .box,#mv .box,#yv .box,#lv .box{background:var(--bg);border-radius:10px;padding:20px;width:100%;max-width:520px;margin:auto}
 #sv pre,#mv pre,#yv pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;font-size:.88rem;user-select:text}
+textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit;font-size:.85rem;margin-bottom:10px;resize:vertical}
 .pg{height:8px;background:var(--field);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
 .pg i{display:block;height:100%;background:var(--acc)}
 .cap{display:block;margin:0 0 4px}
@@ -101,6 +107,7 @@ main{padding:36px 36px 56px}
 <button data-t="3" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16"/></svg></b>旅行</button>
 <button data-t="5" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></b>貸款</button>
 <button data-t="2" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg></b>訂閱</button>
+<button data-t="6" aria-current="false"><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v4H4z"/><path d="M6 11v8h12v-8"/><path d="M10 15h4"/></svg></b>備份</button>
 <button data-t="4" id="navSup" aria-current="false" hidden><b><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></b>支持</button>
 </nav>
 <main>
@@ -109,7 +116,8 @@ main{padding:36px 36px 56px}
 <section id="p1">
 <div class="cols">
 <div>
-<div class="card"><div class="row" style="align-items:center"><input type="month" id="mon" aria-label="月份"><button class="ghost" id="openMv" style="flex:0 0 auto">本月總覽</button><button class="ghost" id="openYv" style="flex:0 0 auto">本年總覽</button></div>
+<div class="card"><div class="row"><input type="month" id="mon" aria-label="月份"></div>
+<div class="row nw"><button class="ghost" id="openMv" style="min-height:44px">本月總覽</button><button class="ghost" id="openYv" style="min-height:44px">本年總覽</button></div>
 <div class="sum"><div><small>收入</small><b class="in" id="sIn">0</b></div><div><small>支出</small><b class="out" id="sOut">0</b></div><div><small>結餘</small><b id="sBal">0</b></div></div></div>
 <div class="card">
 <div class="seg"><button id="kOut" aria-pressed="true">支出</button><button id="kIn" aria-pressed="false">收入</button></div>
@@ -179,6 +187,20 @@ main{padding:36px 36px 56px}
 <div class="card"><h2>我的訂閱</h2><div id="subs"></div></div>
 </div>
 </section>
+<section id="p6" hidden><div style="max-width:620px;margin:0 auto">
+<div class="card"><h2>資料備份</h2>
+<p style="margin:0 0 4px" id="bstat"></p><small class="cap" id="blast" style="margin-bottom:10px"></small>
+<small class="cap" style="margin-bottom:12px">你的帳只存在這個瀏覽器裡，換手機、清除瀏覽器資料或重灌就會消失。建議定期備份，把備份檔存到雲端（iCloud 雲碟、Google 雲端硬碟、LINE 記事本都可以）。</small>
+<div class="chk"><label><input type="checkbox" id="bimg" checked>包含收據照片（檔案會比較大）</label></div>
+<button class="add" id="bexp">匯出備份檔</button>
+<button class="ghost" id="bcopy" style="width:100%;margin-top:8px;min-height:44px">複製備份文字</button></div>
+<div class="card"><h2>還原資料</h2>
+<div class="row"><select id="bmode" aria-label="還原方式"><option value="merge">合併：保留現有資料，補上沒有的</option><option value="replace">覆蓋：用備份取代現有資料</option></select></div>
+<label class="ghost pic" style="display:flex"><input type="file" id="bfile" accept=".json,application/json,text/plain"><span id="bfl">選擇備份檔</span></label>
+<textarea id="bpaste" rows="4" placeholder="或把備份文字貼在這裡" aria-label="備份文字"></textarea>
+<button class="add" id="bimp">開始匯入</button>
+<p id="e11" role="status" style="font-size:.85rem;min-height:1.2em;margin:8px 0 0"></p></div>
+</div></section>
 <section id="p5" hidden><div class="cols"><div>
 <div class="card"><div class="sum" style="grid-template-columns:repeat(2,1fr)"><div><small>每月貸款合計</small><b class="out" id="lMon">0</b></div><div><small>剩餘本金合計</small><b id="lRem">0</b></div></div></div>
 <div class="card"><h2 id="lFormT">新增貸款</h2>
@@ -226,7 +248,7 @@ $("appName").value=S.name;document.title=S.name||"小帳本";
 $("appName").oninput=e=>{S.name=e.target.value;document.title=S.name||"小帳本";save()};
 
 /* 分頁 */
-function tab(n){["1","2","3","4","5"].forEach(k=>{$("p"+k).hidden=k!==String(n)});
+function tab(n){["1","2","3","4","5","6"].forEach(k=>{$("p"+k).hidden=k!==String(n)});
 document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===String(n)))}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
@@ -425,6 +447,52 @@ $("yvx").onclick=()=>{$("yv").hidden=true};
 $("yv").onclick=e=>{if(e.target===$("yv"))$("yv").hidden=true};
 $("yvc").onclick=()=>{const s=$("yvt").textContent,f=()=>{$("e9").textContent="無法自動複製，請長按上面的文字手動複製。"};try{navigator.clipboard.writeText(s).then(()=>{$("e9").textContent="已複製"},f)}catch(e){f()}};
 resetLoan();
+function cleanData(d){
+const id=v=>/^[A-Za-z0-9_-]{1,40}$/.test(v)?v:uid();
+const num=(v,def)=>{v=+v;return isFinite(v)?v:def};
+const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:today();
+const mon=v=>/^\d{4}-\d{2}$/.test(v)?v:today().slice(0,7);
+const str=(v,n)=>String(v==null?"":v).slice(0,n||80);
+const cur=v=>/^[A-Z]{3}$/.test(v)?v:"TWD";
+const img=v=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:"";
+const arr=v=>Array.isArray(v)?v:[];
+return{
+name:str(d.name,20),
+tx:arr(d.tx).map(t=>({id:id(t.id),k:t.k==="in"?"in":"out",a:Math.max(0,num(t.a,0)),c:str(t.c,20),n:str(t.n,80),d:dt(t.d)})),
+subs:arr(d.subs).map(s=>({id:id(s.id),n:str(s.n,40),a:Math.max(0,num(s.a,0)),p:s.p==="y"?"y":"m",d:Math.min(31,Math.max(0,Math.round(num(s.d,0)))),mo:Math.min(12,Math.max(0,Math.round(num(s.mo,0)))),k:s.k==="o"?"o":"a",from:mon(s.from)})),
+trips:arr(d.trips).map(t=>{const m=arr(t.m).map(x=>str(x,20)).filter(Boolean),rates={};
+Object.keys(t.rates||{}).forEach(k=>{if(/^[A-Z]{3}$/.test(k))rates[k]=num(t.rates[k],1)});
+return{id:id(t.id),n:str(t.n,40),s:dt(t.s),e:dt(t.e),m,cur:cur(t.cur),rates,ex:arr(t.ex).map(e=>({id:id(e.id),t:str(e.t,60),a:Math.max(0,num(e.a,0)),c:cur(e.c),r:num(e.r,1)||1,p:str(e.p,20),w:arr(e.w).map(x=>str(x,20)).filter(x=>m.includes(x)),d:dt(e.d),img:img(e.img)})).filter(e=>m.includes(e.p)&&e.w.length)}}).filter(t=>t.m.length),
+loans:arr(d.loans).map(L=>({id:id(L.id),n:str(L.n,40),total:Math.max(1,num(L.total,1)),rate:Math.max(0,num(L.rate,0)),months:Math.min(1200,Math.max(1,Math.round(num(L.months,1)))),d:Math.min(31,Math.max(1,Math.round(num(L.d,1)))),start:mon(L.start),pay:Math.max(0,num(L.pay,0)),lk:!!L.lk}))
+}}
+
+function backupObj(withImg){const d=JSON.parse(JSON.stringify({name:S.name,tx:S.tx,subs:S.subs,trips:S.trips,loans:S.loans}));if(!withImg)d.trips.forEach(t=>t.ex.forEach(e=>{e.img=""}));return{app:"ledger",v:1,exported:new Date().toISOString(),data:d}}
+function msg(t,ok){$("e11").textContent=t;$("e11").style.color=ok?"var(--in)":"var(--out)"}
+function renderBk(){const n=S.trips.reduce((a,t)=>a+t.ex.filter(e=>e.img).length,0),sz=JSON.stringify({name:S.name,tx:S.tx,subs:S.subs,trips:S.trips,loans:S.loans}).length;
+$("bstat").textContent="記帳 "+S.tx.length+" 筆 · 旅行 "+S.trips.length+" 趟 · 訂閱 "+S.subs.length+" 個 · 貸款 "+S.loans.length+" 筆 · 收據照片 "+n+" 張 · 約 "+(sz/1048576).toFixed(2)+" MB";
+const lb=S.lastBackup?new Date(S.lastBackup):null,days=lb?Math.floor((Date.now()-lb)/864e5):0,has=S.tx.length||S.trips.length||S.subs.length||S.loans.length;
+$("blast").textContent=lb?"上次備份："+lb.getFullYear()+"/"+pad2(lb.getMonth()+1)+"/"+pad2(lb.getDate())+" "+pad2(lb.getHours())+":"+pad2(lb.getMinutes())+(days>=30?"（已超過 30 天，建議重新備份）":""):"還沒有備份過"+(has?"，建議先備份一次":"")}
+function markBackup(t){S.lastBackup=new Date().toISOString();save();renderBk();msg(t,true)}
+async function exportFile(){const txt=JSON.stringify(backupObj($("bimg").checked)),fn="ledger-backup-"+today()+".json";
+try{const f=new File([txt],fn,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});markBackup("已開啟分享選單，請選「存到檔案」或你的雲端空間。");return}}catch(e){if(e&&e.name==="AbortError")return}
+try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();markBackup("已下載備份檔 "+fn+"。")}catch(e){msg("無法下載，請改用「複製備份文字」。",false)}}
+$("bexp").onclick=exportFile;
+$("bcopy").onclick=()=>{const txt=JSON.stringify(backupObj($("bimg").checked)),fb=()=>{$("bpaste").value=txt;msg("無法自動複製，備份文字已放進下面的方框，請全選後手動複製。",false)};
+try{navigator.clipboard.writeText(txt).then(()=>markBackup("已複製備份文字，請貼到備忘錄或雲端文件保存。"),fb)}catch(e){fb()}};
+let bpend="",bArm=false;
+$("bfile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{bpend=String(rd.result);$("bfl").textContent="已選擇："+f.name;msg("",true)};rd.onerror=()=>msg("讀取檔案失敗。",false);rd.readAsText(f)};
+function renderAll(){$("appName").value=S.name;document.title=S.name||"小帳本";cur=null;renderTx();renderSubs();renderTrips();renderLoans();renderBk()}
+function doImport(txt){let o;try{o=JSON.parse(txt)}catch(e){msg("讀不懂這份備份，格式不正確。",false);return}
+if(!o||o.app!=="ledger"||!o.data||typeof o.data!=="object"){msg("這不是小帳本的備份檔。",false);return}
+const c=cleanData(o.data),snap=JSON.stringify(S),b0=[S.tx.length,S.trips.length,S.subs.length,S.loans.length];let t;
+if($("bmode").value==="replace"){S.name=c.name||S.name;S.tx=c.tx;S.subs=c.subs;S.trips=c.trips;S.loans=c.loans;t="已用備份取代目前資料。"}
+else{const mg=(a,b)=>{const ids=new Set(a.map(x=>x.id));b.forEach(x=>{if(!ids.has(x.id))a.push(x)})};mg(S.tx,c.tx);mg(S.subs,c.subs);mg(S.trips,c.trips);mg(S.loans,c.loans);if(!S.name&&c.name)S.name=c.name;
+t="匯入完成，新增 "+(S.tx.length-b0[0])+" 筆記帳、"+(S.trips.length-b0[1])+" 趟旅行、"+(S.subs.length-b0[2])+" 個訂閱、"+(S.loans.length-b0[3])+" 筆貸款。"}
+if(!save()){Object.assign(S,JSON.parse(snap));renderAll();msg("瀏覽器儲存空間不夠，匯入失敗，目前資料沒有變動。可以取消勾選備份時的收據照片再試。",false);return}
+bpend="";$("bpaste").value="";$("bfile").value="";$("bfl").textContent="選擇備份檔";renderAll();msg(t,true)}
+$("bimp").onclick=()=>{const txt=(bpend||$("bpaste").value).trim();if(!txt){msg("請先選擇備份檔，或貼上備份文字。",false);return}
+if($("bmode").value==="replace"&&!bArm){bArm=true;$("bimp").textContent="會覆蓋目前資料，再按一次確認";setTimeout(()=>{bArm=false;$("bimp").textContent="開始匯入"},4000);return}
+bArm=false;$("bimp").textContent="開始匯入";doImport(txt)};
 let editSub=null;
 function curMo(){return new Date().getMonth()+1}
 $("sm").innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+" 月扣款</option>").join("");$("sm").value=curMo();
@@ -462,8 +530,9 @@ const CUR=[["TWD","新台幣"],["JPY","日圓"],["KRW","韓元"],["USD","美元"
 const co=CUR.map(c=>'<option value="'+c[0]+'">'+c[0]+" "+c[1]+"</option>").join("");$("tc").innerHTML=co;$("ec").innerHTML=co;$("xk").innerHTML=co;
 S.subs.forEach(s=>{if(!s.from)s.from=today().slice(0,7)});save();
 $("dt").value=today();$("mon").value=today().slice(0,7);
-setKind("out");renderTx();renderSubs();renderTrips();renderLoans();
+setKind("out");renderTx();renderSubs();renderTrips();renderLoans();renderBk();
 })();
 </script>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body>
 </html>
