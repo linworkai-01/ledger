@@ -164,7 +164,7 @@ main{padding:36px 36px 56px}
 <button class="add big" id="openSv" style="margin-top:12px">結算</button><small>按下去看每個人花多少、誰該給誰多少錢（台幣）</small></div>
 <div class="card"><h2>旅伴</h2><div class="chk" id="mem"></div><div class="row"><input id="nm" placeholder="新增旅伴姓名" aria-label="新增旅伴"><button class="ghost" id="addMem" style="flex:0 0 auto">加入</button></div><small>新加入的旅伴不會自動算進之前的花費。</small><p class="err" id="e5" role="alert"></p></div>
 <div class="card"><h2>分享給旅伴</h2>
-<small class="cap" style="margin-bottom:10px">把這趟旅行傳給朋友，朋友按「加入」就會得到一份。朋友之後新增的花費，也可以傳回來合併。收據照片不會一起分享，刪除也不會同步。</small>
+<small class="cap" style="margin-bottom:10px">旅行前先把這趟旅行分享給所有旅伴，大家按「加入」。之後每個人只記自己付的錢，最後互相傳回來合併。收據照片不會一起分享，刪除也不會同步。</small>
 <button class="add" id="shLink">複製分享連結</button>
 <button class="ghost" id="shText" style="width:100%;margin-top:8px;min-height:44px">複製分享文字</button>
 <textarea id="shBox" rows="3" hidden readonly aria-label="分享內容" style="margin-top:8px"></textarea>
@@ -226,7 +226,7 @@ main{padding:36px 36px 56px}
 <section id="p4" hidden><div class="card" style="text-align:center;max-width:520px;margin:0 auto"><h2>覺得好用嗎？</h2><p>這個小工具可以免費使用。如果它幫到你，歡迎小額支持作者，金額多少都是心意，不支持也完全沒關係。</p><img id="supQr" alt="贊助收款碼" hidden style="width:220px;max-width:100%;border-radius:10px;background:#fff;padding:8px;margin-bottom:12px"><a id="supLink" class="add" hidden target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;text-align:center">小額支持</a><p><small>付款在外部平台完成，這個頁面不會經手任何金額或個人資料。</small></p></div></section>
 </main>
 <div id="ov" hidden><img id="ovi" alt="收據"></div>
-<div id="jv" hidden><div class="box"><h2 id="jvT" style="margin:0;font-size:1.1rem;letter-spacing:.08em;color:var(--ink)"></h2><p id="jvS" style="white-space:pre-line;margin:12px 0 16px"></p><div class="row nw"><button class="add" id="jvY">加入這趟旅行</button><button class="ghost" id="jvN" style="min-height:44px">取消</button></div></div></div>
+<div id="jv" hidden><div class="box"><h2 id="jvT" style="margin:0;font-size:1.1rem;letter-spacing:.08em;color:var(--ink)"></h2><p id="jvS" style="white-space:pre-line;margin:12px 0 12px"></p><div class="chk" id="jvD" hidden><label><input type="checkbox" id="jvDc" checked><span id="jvDl"></span></label></div><div class="row nw"><button class="add" id="jvY">加入這趟旅行</button><button class="ghost" id="jvN" style="min-height:44px">取消</button></div></div></div>
 <div id="yv" hidden><div class="box"><div class="row" style="align-items:center"><h2 id="yvT" style="margin:0;flex:1 1 auto"></h2><button class="ghost" id="yvx" style="flex:0 0 auto">關閉</button></div>
 <div class="sum" style="margin:12px 0 16px"><div><small>收入</small><b class="in" id="yvI">0</b></div><div><small>支出</small><b class="out" id="yvO">0</b></div><div><small>結餘</small><b id="yvB">0</b></div></div>
 <h2>每月收支</h2><table id="yvM" style="margin-bottom:14px"></table>
@@ -513,19 +513,26 @@ bArm=false;$("bimp").textContent="開始匯入";doImport(txt)};
 function u8b64(u){let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function b64u8(b){b=b.replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 async function gz(u,dir){const st=new(dir==="c"?CompressionStream:DecompressionStream)("gzip"),w=st.writable.getWriter();w.write(u);w.close();return new Uint8Array(await new Response(st.readable).arrayBuffer())}
-async function packTrip(t){const o={v:1,t:{id:t.id,n:t.n,s:t.s,e:t.e,m:t.m,cur:t.cur,rates:t.rates||{},ex:t.ex.map(e=>({id:e.id,t:e.t,a:e.a,c:e.c||"TWD",r:e.r||1,p:e.p,w:e.w,d:e.d}))}},u=new TextEncoder().encode(JSON.stringify(o));
-if(window.CompressionStream){try{return"z."+u8b64(await gz(u,"c"))}catch(e){}}return"p."+u8b64(u)}
-async function unpackTrip(code){const i=code.indexOf("."),k=code.slice(0,i);if(code.length>400000||(k!=="z"&&k!=="p"))throw 0;let u=b64u8(code.slice(i+1));if(k==="z")u=await gz(u,"d");return JSON.parse(new TextDecoder().decode(u))}
-function extractCode(t){t=String(t||"").trim();const m=t.match(/#j=([A-Za-z0-9_.\-]+)/);if(m)return m[1];return/^[zp]\.[A-Za-z0-9_-]+$/.test(t)?t:""}
+function dd(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
+function addD(a,n){return new Date(Date.parse(a)+n*864e5).toISOString().slice(0,10)}
+async function packTrip(t){const m=t.m,ix=x=>m.indexOf(x),rt=t.rates&&Object.keys(t.rates).length?t.rates:0;
+const ex=t.ex.map(e=>{const w=e.w.length===m.length?0:e.w.map(ix),a=[e.id,e.t,e.a,ix(e.p),w,dd(t.s,e.d)];if((e.c||"TWD")!=="TWD"||(e.r||1)!==1)a.push(e.c||"TWD",e.r||1);return a});
+const u=new TextEncoder().encode(JSON.stringify([2,t.id,t.n,t.s,dd(t.s,t.e),m,t.cur||"TWD",rt,ex]));let best="p2."+u8b64(u);
+if(window.CompressionStream){try{const z="z2."+u8b64(await gz(u,"c"));if(z.length<best.length)best=z}catch(e){}}return best}
+async function unpackTrip(code){const i=code.indexOf("."),k=code.slice(0,i);if(code.length>400000||!["z","p","z2","p2"].includes(k))throw 0;let u=b64u8(code.slice(i+1));if(k[0]==="z")u=await gz(u,"d");const o=JSON.parse(new TextDecoder().decode(u));
+if(Array.isArray(o)){if(o[0]!==2)throw 0;const m=o[5];return{v:2,t:{id:o[1],n:o[2],s:o[3],e:addD(o[3],o[4]),m,cur:o[6],rates:o[7]||{},ex:o[8].map(a=>({id:a[0],t:a[1],a:a[2],p:m[a[3]],w:a[4]===0?m.slice():a[4].map(j=>m[j]),d:addD(o[3],a[5]),c:a[6]||"TWD",r:a[7]||1}))}}}
+return o}
+function extractCode(t){t=String(t||"").trim();const m=t.match(/#j=([A-Za-z0-9_.\-]+)/);if(m)return m[1];return/^[zp]2?\.[A-Za-z0-9_-]+$/.test(t)?t:""}
 function clearHash(){try{history.replaceState(null,"",location.href.split("#")[0])}catch(e){}}
 let jpend=null;
-function showJoin(err){const ok=!err&&jpend;$("jvY").hidden=!ok;$("jvT").textContent=ok?"加入這趟旅行":"無法加入";
-if(ok){const t=jpend,ex=S.trips.find(x=>x.id===t.id),nw=ex?t.ex.filter(e=>!ex.ex.some(y=>y.id===e.id)).length:t.ex.length;
+function dupList(t,ex){return ex?t.ex.filter(e=>!ex.ex.some(y=>y.id===e.id)&&ex.ex.some(y=>y.d===e.d&&y.a===e.a&&y.p===e.p&&y.t===e.t)):[]}
+function showJoin(err){const ok=!err&&jpend;$("jvY").hidden=!ok;$("jvD").hidden=true;$("jvT").textContent=ok?"加入這趟旅行":"無法加入";
+if(ok){const t=jpend,ex=S.trips.find(x=>x.id===t.id),nw=ex?t.ex.filter(e=>!ex.ex.some(y=>y.id===e.id)).length:t.ex.length,dp=dupList(t,ex).length;$("jvDc").checked=true;$("jvD").hidden=!dp;$("jvDl").textContent="略過 "+dp+" 筆看起來重複的花費（日期、品項、金額、付款人都相同）";
 $("jvS").textContent=t.n+"（"+t.s.replace(/-/g,"/")+" – "+t.e.replace(/-/g,"/")+"）\n旅伴："+t.m.join("、")+"\n"+t.ex.length+" 筆花費"+(ex?"。你已經有這趟旅行，會補進 "+nw+" 筆你還沒有的花費。":"。")}
 else $("jvS").textContent=err||"";$("jv").hidden=false}
 async function tryJoin(code){try{const o=await unpackTrip(code);if(!o||!o.t)throw 0;const c=cleanData({trips:[o.t]});if(!c.trips.length)throw 0;jpend=c.trips[0];showJoin()}catch(e){jpend=null;showJoin("這個分享內容讀不出來，請確認有完整複製，或請朋友重新分享。")}}
 function acceptJoin(){const t=jpend;if(!t)return;const snap=JSON.stringify(S);let tr=S.trips.find(x=>x.id===t.id);
-if(tr){t.m.forEach(x=>{if(!tr.m.includes(x))tr.m.push(x)});const ids=new Set(tr.ex.map(e=>e.id));t.ex.forEach(e=>{if(!ids.has(e.id))tr.ex.push(e)});tr.rates=tr.rates||{};Object.keys(t.rates).forEach(k=>{if(!(k in tr.rates))tr.rates[k]=t.rates[k]})}
+if(tr){t.m.forEach(x=>{if(!tr.m.includes(x))tr.m.push(x)});const ids=new Set(tr.ex.map(e=>e.id));const skip=$("jvDc").checked?new Set(dupList(t,tr).map(e=>e.id)):new Set();t.ex.forEach(e=>{if(!ids.has(e.id)&&!skip.has(e.id))tr.ex.push(e)});tr.rates=tr.rates||{};Object.keys(t.rates).forEach(k=>{if(!(k in tr.rates))tr.rates[k]=t.rates[k]})}
 else{S.trips.push(t);tr=t}
 if(!save()){Object.assign(S,JSON.parse(snap));showJoin("瀏覽器儲存空間不夠，加入失敗，目前資料沒有變動。");return}
 jpend=null;$("jv").hidden=true;$("jtext").value="";clearHash();tab(3);renderBk();openTrip(tr.id)}
