@@ -79,8 +79,8 @@ th:first-child,td:first-child{text-align:left}
 .leg i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .leg .v{margin-left:auto;color:var(--mute)}
 .big{padding:14px;font-size:1.02rem}
-#sv,#mv,#yv,#lv{position:fixed;inset:0;background:rgba(30,42,50,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:8;padding:16px}
-#sv .box,#mv .box,#yv .box,#lv .box{background:var(--bg);border-radius:10px;padding:20px;width:100%;max-width:520px;margin:auto}
+#sv,#mv,#yv,#lv,#jv{position:fixed;inset:0;background:rgba(30,42,50,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:8;padding:16px}
+#sv .box,#mv .box,#yv .box,#lv .box,#jv .box{background:var(--bg);border-radius:10px;padding:20px;width:100%;max-width:520px;margin:auto}
 #sv pre,#mv pre,#yv pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;font-size:.88rem;user-select:text}
 textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink);font:inherit;font-size:.85rem;margin-bottom:10px;resize:vertical}
 .pg{height:8px;background:var(--field);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
@@ -89,6 +89,7 @@ textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius
 .row.nw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row.nw>*{min-width:0}
 input[type="date"],input[type="month"],select{min-width:0;max-width:100%;min-height:50px}
 input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;display:block}
+input,select,textarea{font-size:16px}
 [hidden]{display:none!important}
 @media (min-width:860px){
 body{padding-left:216px}
@@ -145,6 +146,7 @@ main{padding:36px 36px 56px}
 <button class="add" id="addTrip">建立旅行</button><p class="err" id="e3" role="alert"></p>
 </div>
 <div class="card"><h2>我的旅行</h2><div id="trips"></div></div>
+<div class="card"><h2>加入朋友的旅行</h2><small class="cap" style="margin-bottom:8px">貼上朋友傳給你的分享連結或分享文字。</small><textarea id="jtext" rows="3" placeholder="貼上連結或文字" aria-label="分享連結或文字"></textarea><button class="add" id="jBtn">加入</button></div>
 </div>
 <div id="tDetail" hidden>
 <div class="row" style="align-items:center"><button class="ghost" id="back" style="flex:0 0 auto">← 返回</button><h2 id="tTitle" style="margin:0;flex:1 1 auto"></h2><button class="ghost" id="editTrip" style="flex:0 0 auto">編輯旅行</button><button class="ghost" id="delTrip" style="flex:0 0 auto">刪除旅行</button></div>
@@ -161,6 +163,12 @@ main{padding:36px 36px 56px}
 <div class="card"><h2>結算</h2><div class="sum" style="grid-template-columns:repeat(2,1fr)"><div><small>總花費</small><b id="tTotal">0</b></div><div><small>人均</small><b id="tAvg">0</b></div></div>
 <button class="add big" id="openSv" style="margin-top:12px">結算</button><small>按下去看每個人花多少、誰該給誰多少錢（台幣）</small></div>
 <div class="card"><h2>旅伴</h2><div class="chk" id="mem"></div><div class="row"><input id="nm" placeholder="新增旅伴姓名" aria-label="新增旅伴"><button class="ghost" id="addMem" style="flex:0 0 auto">加入</button></div><small>新加入的旅伴不會自動算進之前的花費。</small><p class="err" id="e5" role="alert"></p></div>
+<div class="card"><h2>分享給旅伴</h2>
+<small class="cap" style="margin-bottom:10px">把這趟旅行傳給朋友，朋友按「加入」就會得到一份。朋友之後新增的花費，也可以傳回來合併。收據照片不會一起分享，刪除也不會同步。</small>
+<button class="add" id="shLink">複製分享連結</button>
+<button class="ghost" id="shText" style="width:100%;margin-top:8px;min-height:44px">複製分享文字</button>
+<textarea id="shBox" rows="3" hidden readonly aria-label="分享內容" style="margin-top:8px"></textarea>
+<p id="e12" role="status" style="font-size:.85rem;min-height:1.2em;margin:8px 0 0"></p></div>
 <div class="card"><h2>新增花費</h2>
 <div class="row"><input type="text" id="et" placeholder="買了什麼？例如：晚餐" aria-label="品項"><input type="number" id="ea" inputmode="decimal" placeholder="金額" aria-label="金額"></div>
 <div class="row"><select id="ec" aria-label="幣別"></select><input type="number" id="ev" inputmode="decimal" step="any" placeholder="匯率：1 外幣 = ? 台幣" aria-label="匯率" hidden></div><small id="evp"></small>
@@ -218,6 +226,7 @@ main{padding:36px 36px 56px}
 <section id="p4" hidden><div class="card" style="text-align:center;max-width:520px;margin:0 auto"><h2>覺得好用嗎？</h2><p>這個小工具可以免費使用。如果它幫到你，歡迎小額支持作者，金額多少都是心意，不支持也完全沒關係。</p><img id="supQr" alt="贊助收款碼" hidden style="width:220px;max-width:100%;border-radius:10px;background:#fff;padding:8px;margin-bottom:12px"><a id="supLink" class="add" hidden target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;text-align:center">小額支持</a><p><small>付款在外部平台完成，這個頁面不會經手任何金額或個人資料。</small></p></div></section>
 </main>
 <div id="ov" hidden><img id="ovi" alt="收據"></div>
+<div id="jv" hidden><div class="box"><h2 id="jvT" style="margin:0;font-size:1.1rem;letter-spacing:.08em;color:var(--ink)"></h2><p id="jvS" style="white-space:pre-line;margin:12px 0 16px"></p><div class="row nw"><button class="add" id="jvY">加入這趟旅行</button><button class="ghost" id="jvN" style="min-height:44px">取消</button></div></div></div>
 <div id="yv" hidden><div class="box"><div class="row" style="align-items:center"><h2 id="yvT" style="margin:0;flex:1 1 auto"></h2><button class="ghost" id="yvx" style="flex:0 0 auto">關閉</button></div>
 <div class="sum" style="margin:12px 0 16px"><div><small>收入</small><b class="in" id="yvI">0</b></div><div><small>支出</small><b class="out" id="yvO">0</b></div><div><small>結餘</small><b id="yvB">0</b></div></div>
 <h2>每月收支</h2><table id="yvM" style="margin-bottom:14px"></table>
@@ -500,6 +509,38 @@ bpend="";$("bpaste").value="";$("bfile").value="";$("bfl").textContent="選擇�
 $("bimp").onclick=()=>{const txt=(bpend||$("bpaste").value).trim();if(!txt){msg("請先選擇備份檔，或貼上備份文字。",false);return}
 if($("bmode").value==="replace"&&!bArm){bArm=true;$("bimp").textContent="會覆蓋目前資料，再按一次確認";setTimeout(()=>{bArm=false;$("bimp").textContent="開始匯入"},4000);return}
 bArm=false;$("bimp").textContent="開始匯入";doImport(txt)};
+
+function u8b64(u){let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64u8(b){b=b.replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function gz(u,dir){const st=new(dir==="c"?CompressionStream:DecompressionStream)("gzip"),w=st.writable.getWriter();w.write(u);w.close();return new Uint8Array(await new Response(st.readable).arrayBuffer())}
+async function packTrip(t){const o={v:1,t:{id:t.id,n:t.n,s:t.s,e:t.e,m:t.m,cur:t.cur,rates:t.rates||{},ex:t.ex.map(e=>({id:e.id,t:e.t,a:e.a,c:e.c||"TWD",r:e.r||1,p:e.p,w:e.w,d:e.d}))}},u=new TextEncoder().encode(JSON.stringify(o));
+if(window.CompressionStream){try{return"z."+u8b64(await gz(u,"c"))}catch(e){}}return"p."+u8b64(u)}
+async function unpackTrip(code){const i=code.indexOf("."),k=code.slice(0,i);if(code.length>400000||(k!=="z"&&k!=="p"))throw 0;let u=b64u8(code.slice(i+1));if(k==="z")u=await gz(u,"d");return JSON.parse(new TextDecoder().decode(u))}
+function extractCode(t){t=String(t||"").trim();const m=t.match(/#j=([A-Za-z0-9_.\-]+)/);if(m)return m[1];return/^[zp]\.[A-Za-z0-9_-]+$/.test(t)?t:""}
+function clearHash(){try{history.replaceState(null,"",location.href.split("#")[0])}catch(e){}}
+let jpend=null;
+function showJoin(err){const ok=!err&&jpend;$("jvY").hidden=!ok;$("jvT").textContent=ok?"加入這趟旅行":"無法加入";
+if(ok){const t=jpend,ex=S.trips.find(x=>x.id===t.id),nw=ex?t.ex.filter(e=>!ex.ex.some(y=>y.id===e.id)).length:t.ex.length;
+$("jvS").textContent=t.n+"（"+t.s.replace(/-/g,"/")+" – "+t.e.replace(/-/g,"/")+"）\n旅伴："+t.m.join("、")+"\n"+t.ex.length+" 筆花費"+(ex?"。你已經有這趟旅行，會補進 "+nw+" 筆你還沒有的花費。":"。")}
+else $("jvS").textContent=err||"";$("jv").hidden=false}
+async function tryJoin(code){try{const o=await unpackTrip(code);if(!o||!o.t)throw 0;const c=cleanData({trips:[o.t]});if(!c.trips.length)throw 0;jpend=c.trips[0];showJoin()}catch(e){jpend=null;showJoin("這個分享內容讀不出來，請確認有完整複製，或請朋友重新分享。")}}
+function acceptJoin(){const t=jpend;if(!t)return;const snap=JSON.stringify(S);let tr=S.trips.find(x=>x.id===t.id);
+if(tr){t.m.forEach(x=>{if(!tr.m.includes(x))tr.m.push(x)});const ids=new Set(tr.ex.map(e=>e.id));t.ex.forEach(e=>{if(!ids.has(e.id))tr.ex.push(e)});tr.rates=tr.rates||{};Object.keys(t.rates).forEach(k=>{if(!(k in tr.rates))tr.rates[k]=t.rates[k]})}
+else{S.trips.push(t);tr=t}
+if(!save()){Object.assign(S,JSON.parse(snap));showJoin("瀏覽器儲存空間不夠，加入失敗，目前資料沒有變動。");return}
+jpend=null;$("jv").hidden=true;$("jtext").value="";clearHash();tab(3);renderBk();openTrip(tr.id)}
+$("jvY").onclick=acceptJoin;
+$("jvN").onclick=()=>{jpend=null;$("jv").hidden=true;clearHash()};
+$("jv").onclick=e=>{if(e.target===$("jv")){jpend=null;$("jv").hidden=true;clearHash()}};
+$("jBtn").onclick=()=>{const c=extractCode($("jtext").value);if(!c){jpend=null;showJoin("貼上的內容不是分享連結或分享文字。");return}tryJoin(c)};
+function msg12(t,ok){$("e12").textContent=t;$("e12").style.color=ok?"var(--in)":"var(--out)"}
+function copyShare(txt,okMsg){const b=$("shBox"),fb=()=>{b.value=txt;b.hidden=false;b.focus();b.select();msg12("無法自動複製，請全選上面方框的內容手動複製。",false)};b.hidden=true;
+try{navigator.clipboard.writeText(txt).then(()=>msg12(okMsg,true),fb)}catch(e){fb()}}
+$("shText").onclick=async()=>{let c;try{c=await packTrip(curTrip())}catch(e){msg12("產生分享內容失敗。",false);return}copyShare(c,"已複製分享文字，請傳給朋友，朋友貼到「旅行」頁的「加入朋友的旅行」。")};
+$("shLink").onclick=async()=>{let c;try{c=await packTrip(curTrip())}catch(e){msg12("產生連結失敗。",false);return}
+if(/claude/i.test(location.hostname)){msg12("這個環境沒辦法產生可用的連結，請改用「複製分享文字」，或到 GitHub 版使用。",false);return}
+const u=location.href.split("#")[0]+"#j="+c;copyShare(u,"已複製分享連結"+(u.length>6000?"（連結很長，若傳送失敗請改用分享文字）":"")+"。")};
+addEventListener("hashchange",()=>{if(/^#j=/.test(location.hash)){tab(3);tryJoin(extractCode(location.hash))}});
 let editSub=null;
 function curMo(){return new Date().getMonth()+1}
 $("sm").innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+" 月扣款</option>").join("");$("sm").value=curMo();
@@ -538,6 +579,7 @@ const co=CUR.map(c=>'<option value="'+c[0]+'">'+c[0]+" "+c[1]+"</option>").join(
 S.subs.forEach(s=>{if(!s.from)s.from=today().slice(0,7)});save();
 $("dt").value=today();$("mon").value=today().slice(0,7);
 setKind("out");renderTx();renderSubs();renderTrips();renderLoans();renderBk();
+if(/^#j=/.test(location.hash)){tab(3);tryJoin(extractCode(location.hash))}
 })();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
