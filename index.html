@@ -194,7 +194,8 @@ main{padding:36px 36px 56px}
 <div class="chk"><label><input type="checkbox" id="bimg" checked>包含收據照片（檔案會比較大）</label></div>
 <button class="add" id="bexp">匯出備份檔（分享／存到檔案）</button>
 <button class="ghost" id="bdl" style="width:100%;margin-top:8px;min-height:44px">直接下載檔案</button>
-<button class="ghost" id="bcopy" style="width:100%;margin-top:8px;min-height:44px">複製備份文字</button></div>
+<button class="ghost" id="bcopy" style="width:100%;margin-top:8px;min-height:44px">複製備份文字</button>
+<small class="cap" style="margin-top:8px">備份文字看起來像一串程式碼是正常的，那就是你的資料，貼回下面的「還原資料」就能復原。</small></div>
 <div class="card"><h2>還原資料</h2>
 <div class="row"><select id="bmode" aria-label="還原方式"><option value="merge">合併：保留現有資料，補上沒有的</option><option value="replace">覆蓋：用備份取代現有資料</option></select></div>
 <label class="ghost pic" style="display:flex"><input type="file" id="bfile" accept=".json,application/json,text/plain"><span id="bfl">選擇備份檔</span></label>
@@ -475,15 +476,18 @@ function renderBk(){const n=S.trips.reduce((a,t)=>a+t.ex.filter(e=>e.img).length
 $("bstat").textContent="記帳 "+S.tx.length+" 筆 · 旅行 "+S.trips.length+" 趟 · 訂閱 "+S.subs.length+" 個 · 貸款 "+S.loans.length+" 筆 · 收據照片 "+n+" 張 · 約 "+(sz/1048576).toFixed(2)+" MB";
 const lb=S.lastBackup?new Date(S.lastBackup):null,days=lb?Math.floor((Date.now()-lb)/864e5):0,has=S.tx.length||S.trips.length||S.subs.length||S.loans.length;
 $("blast").textContent=lb?"上次備份："+lb.getFullYear()+"/"+pad2(lb.getMonth()+1)+"/"+pad2(lb.getDate())+" "+pad2(lb.getHours())+":"+pad2(lb.getMinutes())+(days>=30?"（已超過 30 天，建議重新備份）":""):"還沒有備份過"+(has?"，建議先備份一次":"")}
-function markBackup(t){S.lastBackup=new Date().toISOString();save();renderBk();msg(t,true)}
+function markBackup(t){S.lastBackup=new Date().toISOString();save();renderBk();msg(t+"（"+bsum(JSON.stringify(backupObj($("bimg").checked)))+"）",true)}
 async function exportFile(dl){const txt=JSON.stringify(backupObj($("bimg").checked)),fn="ledger-backup-"+today()+".json";
 if(!dl)try{const f=new File([txt],fn,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});markBackup("已開啟分享選單，請選「存到檔案」或你的雲端空間。");return}}catch(e){if(e&&e.name==="AbortError")return}
 try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();markBackup("已下載備份檔 "+fn+"。")}catch(e){msg("無法下載，請改用「複製備份文字」。",false)}}
 $("bexp").onclick=()=>exportFile(false);$("bdl").onclick=()=>exportFile(true);
 $("bcopy").onclick=()=>{const txt=JSON.stringify(backupObj($("bimg").checked)),fb=()=>{$("bpaste").value=txt;msg("無法自動複製，備份文字已放進下面的方框，請全選後手動複製。",false)};
 try{navigator.clipboard.writeText(txt).then(()=>markBackup("已複製備份文字，請貼到備忘錄或雲端文件保存。"),fb)}catch(e){fb()}};
+function bsum(txt){try{const o=JSON.parse(txt);if(!o||o.app!=="ledger"||!o.data)return null;const d=o.data,n=a=>Array.isArray(a)?a.length:0,im=(d.trips||[]).reduce((a,t)=>a+(t.ex||[]).filter(e=>e&&e.img).length,0);return"記帳 "+n(d.tx)+" 筆、旅行 "+n(d.trips)+" 趧、訂閱 "+n(d.subs)+" 個、貸款 "+n(d.loans)+" 筆、收據照片 "+im+" 張"}catch(e){return null}}
+function showSum(txt,pre){const r=bsum(txt);msg(r?(pre||"")+"備份內容："+r+"。":"這段文字讀不出小帳本備份，請確認有完整複製。",!!r)}
 let bpend="",bArm=false;
-$("bfile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{bpend=String(rd.result);$("bfl").textContent="已選擇："+f.name;msg("",true)};rd.onerror=()=>msg("讀取檔案失敗。",false);rd.readAsText(f)};
+$("bpaste").oninput=()=>{bpend="";const t=$("bpaste").value.trim();if(t)showSum(t,"")};
+$("bfile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{bpend=String(rd.result);$("bfl").textContent="已選擇："+f.name;showSum(bpend,"已選擇 "+f.name+"。")};rd.onerror=()=>msg("讀取檔案失敗。",false);rd.readAsText(f)};
 function renderAll(){$("appName").value=S.name;document.title=S.name||"小帳本";cur=null;renderTx();renderSubs();renderTrips();renderLoans();renderBk()}
 function doImport(txt){let o;try{o=JSON.parse(txt)}catch(e){msg("讀不懂這份備份，格式不正確。",false);return}
 if(!o||o.app!=="ledger"||!o.data||typeof o.data!=="object"){msg("這不是小帳本的備份檔。",false);return}
