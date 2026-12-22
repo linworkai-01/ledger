@@ -244,7 +244,7 @@ main{padding:36px 36px 56px}
 <h2 style="margin-top:14px">花費明細</h2><div id="mvL"></div>
 <h2 style="margin-top:14px">可複製的文字</h2><pre id="mvt"></pre>
 <button class="add" id="mvc">複製結果</button><p id="e8" role="status" style="color:var(--mute);font-size:.85rem;min-height:1.2em;margin:6px 0 0"></p></div></div>
-<div id="sv" hidden><div class="box"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1 1 auto">結算結果（台幣）</h2><button class="ghost" id="svx" style="flex:0 0 auto">關閉</button></div><table id="tTab"></table><h2 style="margin-top:14px">誰給誰多少錢</h2><div id="tPay"></div><h2 style="margin-top:14px">可複製的文字</h2><pre id="svt"></pre><button class="add" id="svc">複製結果</button><p id="e6" role="status" style="color:var(--mute);font-size:.85rem;min-height:1.2em;margin:6px 0 0"></p></div></div>
+<div id="sv" hidden><div class="box"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1 1 auto">結算結果（台幣）</h2><button class="ghost" id="svx" style="flex:0 0 auto">關閉</button></div><table id="tTab"></table><small class="cap" style="margin-top:8px">差額 = 先付 − 應分攤。正數是多付、可收回；負數是少付、要補給別人。</small><h2 style="margin-top:14px">誰給誰多少錢</h2><div id="tPay"></div><h2 style="margin-top:14px">花費明細</h2><div id="tEx"></div><h2 style="margin-top:14px">可複製的文字</h2><pre id="svt"></pre><button class="add" id="svc">複製結果</button><p id="e6" role="status" style="color:var(--mute);font-size:.85rem;min-height:1.2em;margin:6px 0 0"></p></div></div>
 <script>
 (function(){
 const $=i=>document.getElementById(i),KEY="ledger-v1";
@@ -377,10 +377,14 @@ if(e.target.dataset.xid){t.ex=t.ex.filter(x=>x.id!==e.target.dataset.xid);save()
 else if(e.target.dataset.img){const x=t.ex.find(z=>z.id===e.target.dataset.img);if(x){$("ovi").src=x.img;$("ov").hidden=false}}};
 $("ov").onclick=()=>{$("ov").hidden=true};
 $("ec").onchange=()=>{$("ev").value="";rateUI()};$("ev").oninput=prev;$("ea").oninput=prev;
+function exLine(t,e){const n=e.w.length,v=cv(e);return e.d.slice(5).replace("-","/")+" "+e.t+" "+fmt(v)+((e.c&&e.c!=="TWD")?"（"+(+e.a).toLocaleString("zh-TW")+" "+e.c+" × "+e.r+"）":"")+"："+e.p+" 先付，"+(n===1?e.w[0]+" 自己負擔":(n===t.m.length?"全員":e.w.join("、"))+"平分，每人 "+fmt(v/n))}
+function sortEx(t){return t.ex.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 $("openSv").onclick=()=>{renderDetail();const t=curTrip(),r=settle(t),tot=tripTotal(t);
-let s=t.n+" 結算（台幣）\n總花費 "+fmt(tot)+"\n";
-t.m.forEach(x=>{s+=x+"：先付 "+fmt(r.paid[x])+"，應分攤 "+fmt(r.owe[x])+"\n"});
-s+=r.pay.length?"\n"+r.pay.map(p=>p.f+" 給 "+p.t+" "+fmt(p.a)).join("\n"):"\n"+(t.m.length===1?"一個人旅行，不用分帳":"目前不用互相轉帳");
+let s=t.n+" 結算（台幣）\n總花費 "+fmt(tot)+"\n\n每人（先付 − 應分攤 = 差額）\n";
+t.m.forEach(x=>{const d=r.paid[x]-r.owe[x],dv=Math.abs(d)<0.5?0:d;s+=x+"：先付 "+fmt(r.paid[x])+" − 應分攤 "+fmt(r.owe[x])+" = "+(dv>0?"+"+fmt(dv):sg(dv))+(dv>0?"（多付，可收回）":dv<0?"（少付，要補給別人）":"")+"\n"});
+s+=r.pay.length?"\n誰給誰\n"+r.pay.map(p=>p.f+" 給 "+p.t+" "+fmt(p.a)).join("\n"):"\n"+(t.m.length===1?"一個人旅行，不用分帳":"目前不用互相轉帳");
+if(t.ex.length)s+="\n\n花費明細（金額四捨五入）\n"+sortEx(t).map(e=>exLine(t,e)).join("\n");
+$("tEx").innerHTML=t.ex.length?sortEx(t).map(e=>'<div class="item" style="padding:8px 0;font-size:.88rem"><div class="t">'+esc(exLine(t,e))+"</div></div>").join(""):'<div class="empty">還沒有花費</div>';
 $("svt").textContent=s;$("e6").textContent="";$("sv").hidden=false};
 $("svx").onclick=()=>{$("sv").hidden=true};
 function subPrev(){const a=parseFloat($("sa").value),y=$("sc").value==="y";$("yrow").hidden=!y;$("subp").textContent=a>0?(y?"每年扣 "+fmt(a)+"，折合每月約 "+fmt(a/12):"每月扣 "+fmt(a)+"，一年共 "+fmt(a*12)):"例如年費 3,576，選「每年扣一次」，會折合每月 298"}
