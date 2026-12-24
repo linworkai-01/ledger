@@ -202,6 +202,9 @@ main{padding:36px 36px 56px}
 <section id="p6" hidden><div style="max-width:620px;margin:0 auto">
 <div class="card"><h2>資料備份</h2>
 <p style="margin:0 0 4px" id="bstat"></p><small class="cap" id="blast" style="margin-bottom:10px"></small>
+<small class="cap" id="bver" style="margin-bottom:6px"></small>
+<small class="cap" id="bvm" style="min-height:1.2em;margin-bottom:8px"></small>
+<button class="ghost" id="bchk" style="margin-bottom:14px">檢查有沒有新版</button>
 <small class="cap" style="margin-bottom:12px">你的帳只存在這個瀏覽器裡，換手機、清除瀏覽器資料或重灌就會消失。建議定期備份，把備份檔存到雲端（iCloud 雲碟、Google 雲端硬碟、LINE 記事本都可以）。</small>
 <div class="chk"><label><input type="checkbox" id="bimg" checked>包含收據照片（檔案會比較大）</label></div>
 <button class="add" id="bexp">匯出備份檔（分享／存到檔案）</button>
@@ -490,7 +493,7 @@ loans:arr(d.loans).map(L=>({id:id(L.id),n:str(L.n,40),total:Math.max(1,num(L.tot
 
 function backupObj(withImg){const d=JSON.parse(JSON.stringify({name:S.name,tx:S.tx,subs:S.subs,trips:S.trips,loans:S.loans}));if(!withImg)d.trips.forEach(t=>t.ex.forEach(e=>{e.img=""}));return{app:"ledger",v:1,exported:new Date().toISOString(),data:d}}
 function msg(t,ok){$("e11").textContent=t;$("e11").style.color=ok?"var(--in)":"var(--out)"}
-function renderBk(){const n=S.trips.reduce((a,t)=>a+t.ex.filter(e=>e.img).length,0),sz=JSON.stringify({name:S.name,tx:S.tx,subs:S.subs,trips:S.trips,loans:S.loans}).length;
+function renderBk(){$("bver").textContent="目前版本："+VER;const n=S.trips.reduce((a,t)=>a+t.ex.filter(e=>e.img).length,0),sz=JSON.stringify({name:S.name,tx:S.tx,subs:S.subs,trips:S.trips,loans:S.loans}).length;
 $("bstat").textContent="記帳 "+S.tx.length+" 筆 · 旅行 "+S.trips.length+" 趟 · 訂閱 "+S.subs.length+" 個 · 貸款 "+S.loans.length+" 筆 · 收據照片 "+n+" 張 · 約 "+(sz/1048576).toFixed(2)+" MB";
 const lb=S.lastBackup?new Date(S.lastBackup):null,days=lb?Math.floor((Date.now()-lb)/864e5):0,has=S.tx.length||S.trips.length||S.subs.length||S.loans.length;
 $("blast").textContent=lb?"上次備份："+lb.getFullYear()+"/"+pad2(lb.getMonth()+1)+"/"+pad2(lb.getDate())+" "+pad2(lb.getHours())+":"+pad2(lb.getMinutes())+(days>=30?"（已超過 30 天，建議重新備份）":""):"還沒有備份過"+(has?"，建議先備份一次":"")}
@@ -561,6 +564,13 @@ function tripCost(t,m){if(!t.me||!t.cm||t.cm==="n")return 0;let v=0;t.ex.forEach
 function setTc(){const t=curTrip();t.me=$("tme").value;t.cm=$("tcm").value;
 $("tcmh").textContent=(t.cm!=="n"&&!t.me)?"請先選「我是誰」，才能算出你的金額。":t.cm==="p"?"只算你付款的花費，朋友之後還你的錢不會扣掉。":t.cm==="s"?"只算你要分攤的部分，最貼近你實際花的錢。":"";save();renderTx()}
 $("tme").onchange=setTc;$("tcm").onchange=setTc;
+const VER="v11";
+$("bchk").onclick=async()=>{const m=$("bvm");m.style.color="var(--mute)";m.textContent="檢查中…";
+try{const r=await fetch("sw.js?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const t=await r.text(),x=t.match(/ledger-v(\d+)/);if(!x)throw 0;
+const sv=+x[1],me=+VER.slice(1);
+if(sv>me){m.style.color="var(--out)";m.textContent="網站上已經有新版 v"+sv+"。請把主畫面的 App 完全關掉再重新打開，有時要開兩次。"}
+else{m.style.color="var(--in)";m.textContent="已經是最新版（"+VER+"）。"}}
+catch(e){m.style.color="var(--out)";m.textContent="沒辦法檢查，請確認網路，或這個環境不支援（Claude 頁面內預覽無法檢查）。"}};
 let editSub=null;
 function curMo(){return new Date().getMonth()+1}
 $("sm").innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+" 月扣款</option>").join("");$("sm").value=curMo();
